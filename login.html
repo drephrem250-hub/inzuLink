@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - InzuLink</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); width: 100%; max-width: 400px; text-align: center; border: 1px solid #e2e8f0; position: relative; }
+        h1 { margin-top: 0; color: #0f172a; font-size: 1.8rem; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        
+        .btn-primary { background: #0f172a; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { background: #1e293b; }
+
+        .home-link { position: absolute; top: 20px; left: 20px; text-decoration: none; color: #64748b; font-weight: 600; }
+        
+        /* SUCCESS LINK STYLE */
+        .big-link { display: block; background: #16a34a; color: white; text-decoration: none; padding: 20px; border-radius: 10px; font-size: 1.2rem; font-weight: 800; margin-top: 20px; border: 2px solid #14532d; box-shadow: 0 5px 15px rgba(22, 163, 74, 0.4); }
+        .big-link:hover { background: #15803d; transform: scale(1.02); }
+    </style>
+
+    <script>
+        // If user is already logged in, don't show the form!
+        const existingUser = JSON.parse(localStorage.getItem('user'));
+        if (existingUser) {
+            let dest = 'feed.html';
+            if(existingUser.role === 'Admin') dest = 'dashboard.html';
+            if(existingUser.role === 'Landlord') dest = 'landlord.html';
+            
+            // Redirect immediately
+            window.location.href = dest;
+        }
+    </script>
+
+</head>
+<body>
+    <a href="index.html" class="home-link">← Back</a>
+    
+    <div class="login-card">
+        <div id="loginSection">
+            <h1>Welcome Back</h1>
+            <p style="color:#64748b; margin-bottom:30px;">Enter your credentials.</p>
+            
+            <input type="email" id="email" placeholder="Email Address">
+            <input type="password" id="password" placeholder="Password">
+            <button type="button" class="btn-primary" onclick="handleLogin()">Sign In</button>
+            <p id="errorText" style="color:red; display:none; margin-top:10px;"></p>
+        </div>
+
+        <div id="successSection" style="display:none;">
+            <h1 style="color:#16a34a;">✅ Approved!</h1>
+            <p>Your credentials are correct.</p>
+            <p>Click the button below to enter:</p>
+            <a href="" id="dynamicLink" class="big-link">ENTER DASHBOARD →</a>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const btn = document.querySelector('.btn-primary');
+            const errorText = document.getElementById('errorText');
+            const loginSection = document.getElementById('loginSection');
+            const successSection = document.getElementById('successSection');
+            const dynamicLink = document.getElementById('dynamicLink');
+
+            btn.innerText = "Checking...";
+            btn.disabled = true;
+            errorText.style.display = 'none';
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('https://inzulink-v1.onrender.com/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    let targetPage = "feed.html";
+                    if (data.user.role === 'Admin') targetPage = "dashboard.html";
+                    if (data.user.role === 'Landlord') targetPage = "landlord.html";
+
+                    dynamicLink.href = targetPage;
+                    dynamicLink.innerHTML = "ENTER " + data.user.role.toUpperCase() + " DASHBOARD →";
+
+                    loginSection.style.display = 'none';
+                    successSection.style.display = 'block';
+                } else {
+                    errorText.innerText = data.error || "Login Failed";
+                    errorText.style.display = 'block';
+                    btn.innerText = "Sign In";
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                errorText.innerText = "Cannot connect to server. Is it running?";
+                errorText.style.display = 'block';
+                btn.innerText = "Sign In";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

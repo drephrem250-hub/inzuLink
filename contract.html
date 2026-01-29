@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lease Generator - InzuLink</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f172a; 
+            --accent: #f59e0b; 
+            --accent-hover: #d97706;
+            --bg-page: #f8fafc; 
+            --text-main: #334155; 
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg-page); margin: 0; color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* --- 1. PROFESSIONAL GLASS NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; position: sticky; top: 0; width: 90%; z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+            margin: 0 auto;
+        }
+
+        .brand { 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 1.4rem; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; text-decoration: none;
+        }
+        .brand-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .brand span { color: var(--accent); }
+
+        .nav-center { display: flex; gap: 30px; align-items: center; }
+        .nav-link { 
+            text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.9rem; 
+            transition: 0.2s; position: relative; display: flex; align-items: center; gap: 6px;
+        }
+        .nav-link:hover { color: var(--accent); }
+
+        /* LAYOUT */
+        .container { max-width: 1000px; margin: 40px auto; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; padding: 0 20px; flex: 1; }
+        
+        /* LEFT: FORM */
+        .form-box { background: white; padding: 35px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        
+        .btn-back { 
+            display: inline-flex; align-items: center; gap: 5px; color: #64748b; text-decoration: none; 
+            font-weight: 600; font-size: 0.9rem; margin-bottom: 20px; 
+        }
+        .btn-back:hover { color: var(--primary); }
+
+        h1 { margin-top: 0; color: var(--primary); font-size: 1.8rem; display: flex; align-items: center; gap: 10px; font-weight: 800; }
+        .section-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-top: 25px; margin-bottom: 12px; display: block; letter-spacing: 0.5px; }
+        
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #475569; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; box-sizing: border-box; transition: 0.2s; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; }
+        
+        .btn-generate { 
+            background: var(--primary); color: white; width: 100%; padding: 15px; 
+            border-radius: 8px; font-weight: 700; border: none; cursor: pointer; margin-top: 30px; 
+            display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-generate:hover { background: #1e293b; transform: translateY(-2px); }
+
+        /* RIGHT: PREVIEW */
+        .preview-box { 
+            background: #334155; padding: 30px; border-radius: 16px; height: 600px; 
+            position: sticky; top: 100px; display: flex; align-items: center; justify-content: center; 
+            text-align: center; color: white; border: 4px solid #e2e8f0;
+        }
+        .pdf-placeholder { opacity: 0.8; }
+
+        /* FOOTER */
+        footer { background: var(--primary); color: white; padding: 40px 10%; margin-top: 60px; text-align: center; font-size: 0.9rem; }
+        .f-link { color: #94a3b8; text-decoration: none; margin: 0 10px; transition: 0.2s; }
+        .f-link:hover { color: white; }
+
+        @media(max-width: 800px) { .container { grid-template-columns: 1fr; } .preview-box { display: none; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand">
+            <div class="brand-icon"><i class="ph ph-house-line"></i></div>
+            Inzu<span>Link</span>
+        </a>
+        <div class="nav-center">
+            <a href="index.html" class="nav-link"><i class="ph ph-house"></i> Home</a>
+            <a href="feed.html" class="nav-link"><i class="ph ph-globe"></i> Browse Feed</a>
+        </div>
+        <div style="font-weight:700; color:var(--primary); font-size:0.9rem; display:flex; align-items:center; gap:5px;">
+            <i class="ph ph-file-text" style="color:var(--accent);"></i> Contract Tool
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-box">
+            <a href="index.html" class="btn-back"><i class="ph ph-arrow-left"></i> Back to Home</a>
+            
+            <h1>Lease Generator</h1>
+            <p style="color:#64748b; font-size:0.95rem; line-height:1.5;">
+                Create a legally binding Rwandan residential rental contract in seconds. 
+                Fill the form below and download the PDF instantly.
+            </p>
+
+            <form id="contractForm" onsubmit="generatePDF(event)">
+                
+                <span class="section-label">1. The Parties</span>
+                <div class="input-group">
+                    <label>Landlord Full Name</label>
+                    <input type="text" id="lName" placeholder="e.g. MUGABO Jean" required>
+                </div>
+                <div class="input-group">
+                    <label>Tenant Full Name</label>
+                    <input type="text" id="tName" placeholder="e.g. KEZA Sarah" required>
+                </div>
+                <div class="input-group">
+                    <label>Tenant ID / Passport</label>
+                    <input type="text" id="tID" placeholder="1 1990..." required>
+                </div>
+
+                <span class="section-label">2. The Property</span>
+                <div class="input-group">
+                    <label>District</label>
+                    <input type="text" id="pDistrict" placeholder="e.g. Kicukiro" required>
+                </div>
+                <div class="input-group">
+                    <label>Sector</label>
+                    <input type="text" id="pSector" placeholder="e.g. Kanombe" required>
+                </div>
+                <div class="input-group">
+                    <label>Specific Address (Cell/Village)</label>
+                    <input type="text" id="pAddress" placeholder="e.g. Rubirizi, Umudugudu 5" required>
+                </div>
+
+                <span class="section-label">3. Payment Terms</span>
+                <div class="input-group">
+                    <label>Monthly Rent (RWF)</label>
+                    <input type="number" id="rentAmount" placeholder="50000" required>
+                </div>
+                <div class="input-group">
+                    <label>Payment Cycle</label>
+                    <select id="cycle">
+                        <option value="Monthly">Monthly</option>
+                        <option value="Quarterly (3 Months)">Quarterly (3 Months)</option>
+                        <option value="Bi-Annually (6 Months)">6 Months</option>
+                        <option value="Annually (1 Year)">1 Year</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Start Date</label>
+                    <input type="date" id="startDate" required>
+                </div>
+    
+
+                <button type="submit" class="btn-generate">
+                    <i class="ph ph-download-simple"></i> Download PDF Contract
+                </button>
+            </form>
+        </div>
+
+        <div class="preview-box">
+            <div class="pdf-placeholder">
+                <i class="ph ph-file-pdf" style="font-size:5rem; color:#cbd5e1; margin-bottom:20px;"></i>
+                <h3 style="font-size:1.5rem; margin:0 0 10px 0;">PDF Preview</h3>
+                <p style="color:#94a3b8;">Your document is being<br>formatted automatically.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div style="margin-bottom:15px; font-weight:800; font-size:1.2rem;">Inzu<span style="color:var(--accent);">Link</span></div>
+        <p style="color:#94a3b8; margin-bottom:20px;">Making housing accessible, affordable, and transparent for everyone in Rwanda.</p>
+        <div>
+            <a href="#" class="f-link">Terms</a> • 
+            <a href="#" class="f-link">Privacy</a> • 
+            <a href="#" class="f-link">Support</a>
+        </div>
+        <div style="margin-top:20px; color:#64748b; font-size:0.8rem;">© 2026 InzuLink. All rights reserved.</div>
+    </footer>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        async function generatePDF(e) {
+            e.preventDefault();
+
+            // 1. GATHER DATA
+            const lName = document.getElementById('lName').value.toUpperCase();
+            const tName = document.getElementById('tName').value.toUpperCase();
+            const tID = document.getElementById('tID').value;
+            const district = document.getElementById('pDistrict').value;
+            const sector = document.getElementById('pSector').value;
+            const address = document.getElementById('pAddress').value;
+            const rentVal = document.getElementById('rentAmount').value;
+            const rent = new Intl.NumberFormat('en-RW').format(rentVal);
+            const cycle = document.getElementById('cycle').value;
+            const start = document.getElementById('startDate').value;
+            const duration = document.getElementById('duration').value;
+
+            // 2. SEND TO SERVER (LOGGING)
+            try {
+                await fetch('https://inzulink-v1.onrender.com/api/contracts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lName, tName, tID, district, rent: rentVal })
+                });
+            } catch (err) {
+                console.log("Offline or Server Error - PDF will still generate.");
+            }
+
+            // 3. GENERATE PDF (Existing Logic)
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("RESIDENTIAL LEASE AGREEMENT", 105, 20, null, null, "center");
+            
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Made in accordance with the Laws of the Republic of Rwanda.", 105, 28, null, null, "center");
+
+            doc.setLineWidth(0.5);
+            doc.line(20, 32, 190, 32);
+
+            // Body
+            let y = 45;
+            const left = 20;
+            const lineHeight = 7;
+
+            doc.setFont("helvetica", "bold");
+            doc.text("1. PARTIES", left, y);
+            y += lineHeight;
+            doc.setFont("helvetica", "normal");
+            doc.text(`This agreement is made between:`, left, y);
+            y += lineHeight;
+            doc.text(`LANDLORD: ${lName}`, left, y);
+            y += lineHeight;
+            doc.text(`TENANT: ${tName} (ID: ${tID})`, left, y);
+
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("2. THE PROPERTY", left, y);
+            y += lineHeight;
+            doc.setFont("helvetica", "normal");
+            doc.text(`Located at: ${district}, ${sector}, ${address}`, left, y);
+
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("3. TERMS & DURATION", left, y);
+            y += lineHeight;
+            doc.setFont("helvetica", "normal");
+            doc.text(`Start Date: ${start}`, left, y);
+            y += lineHeight;
+            doc.text(`Duration: ${duration} Months`, left, y);
+
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("4. RENT PAYMENT", left, y);
+            y += lineHeight;
+            doc.setFont("helvetica", "normal");
+            doc.text(`Monthly Rent: ${rent} RWF`, left, y);
+            y += lineHeight;
+            doc.text(`Payment Cycle: ${cycle}`, left, y);
+            y += lineHeight;
+            doc.text(`Rent must be paid into the Landlord's account/MoMo by the 5th of the cycle.`, left, y);
+
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("5. OBLIGATIONS", left, y);
+            y += lineHeight;
+            doc.setFont("helvetica", "normal");
+            doc.text(`- The Tenant agrees to keep the property clean and in good condition.`, left, y);
+            y += lineHeight;
+            doc.text(`- The Tenant shall pay for water and electricity consumed.`, left, y);
+            y += lineHeight;
+            doc.text(`- The Landlord guarantees peaceful enjoyment of the property.`, left, y);
+
+            y += 20;
+            doc.text("Signed in good faith,", left, y);
+            
+            y += 25;
+            doc.line(left, y, 80, y);
+            doc.line(130, y, 190, y);
+            y += 5;
+            doc.text("LANDLORD SIGNATURE", left, y);
+            doc.text("TENANT SIGNATURE", 130, y);
+
+            doc.setFontSize(8);
+            doc.text("Generated by InzuLink - Rwanda's #1 Property Platform", 105, 280, null, null, "center");
+
+            doc.save(`Lease_${tName.replace(/ /g, "_")}.pdf`);
+        }
+    </script>
+</body>
+</html>

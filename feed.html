@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Properties - InzuLink</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --primary: #0f172a; 
+            --accent: #f59e0b; 
+            --accent-hover: #d97706;
+            --success: #10b981; 
+            --bg-page: #f8fafc; 
+            --text-main: #334155; 
+            --text-light: #64748b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-page); margin: 0; padding: 0; color: var(--text-main); }
+
+        /* --- 1. PROFESSIONAL GLASS NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; position: sticky; top: 0; width: 90%; z-index: 1000;
+            background: rgba(255, 255, 255, 0.95); /* High Frosted Glass */
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+            margin: 0 auto; /* Center sticky nav */
+        }
+
+        .brand { 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 1.4rem; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; text-decoration: none;
+        }
+        .brand-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .brand span { color: var(--accent); }
+
+        .nav-center { display: flex; gap: 30px; align-items: center; }
+        .nav-link { 
+            text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.9rem; 
+            transition: 0.2s; position: relative; display: flex; align-items: center; gap: 6px;
+        }
+        .nav-link:hover { color: var(--accent); }
+
+        .nav-right { display: flex; gap: 15px; align-items: center; }
+        
+        .btn-nav-primary { 
+            background: var(--primary); color: white; padding: 8px 20px; border-radius: 8px; 
+            text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s; border: none; cursor: pointer;
+        }
+        .btn-nav-primary:hover { background: #1e293b; transform: translateY(-1px); }
+        
+        .btn-nav-outline {
+            border: 1px solid #cbd5e1; background: transparent; color: var(--primary); padding: 7px 16px;
+            border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s;
+        }
+        .btn-nav-outline:hover { border-color: var(--primary); background: #f1f5f9; }
+
+        /* BADGES */
+        .role-badge { 
+            padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; 
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .role-seeker { background: #e0f2fe; color: #0284c7; }
+        .role-landlord { background: #dcfce7; color: #16a34a; }
+        .role-admin { background: #fee2e2; color: #dc2626; }
+
+        .user-menu { display: flex; align-items: center; gap: 15px; font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+        .btn-logout { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .btn-logout:hover { color: #ef4444; }
+
+        /* --- COMPACT FOOTER --- */
+        .footer-mini { background: var(--primary); padding: 20px; text-align: center; color: #64748b; font-size: 0.8rem; margin-bottom: 60px; /* Space for Ad */ }
+        .footer-links { display: flex; justify-content: center; gap: 15px; margin-bottom: 10px; }
+        .f-item { cursor: pointer; color: #94a3b8; transition:0.2s; }
+        .f-item:hover { color: white; }
+
+        /* --- STICKY AD BANNER (FUTURE MONEY) --- */
+        .sticky-ad {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 60px;
+            background: white; border-top: 1px solid #e2e8f0; z-index: 900;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+        }
+        .ad-placeholder {
+            background: #f1f5f9; color: #94a3b8; font-weight: 700; font-size: 0.8rem;
+            padding: 5px 20px; border-radius: 4px; border: 1px dashed #cbd5e1;
+        }
+
+        /* --- HERO SEARCH --- */
+        .hero { 
+            text-align: center; padding: 50px 20px 40px; background: white; 
+            border-bottom: 1px solid #e2e8f0; margin-bottom: 30px; 
+        }
+        .hero h1 { margin: 0 0 10px; font-size: 2rem; color: var(--primary); letter-spacing: -0.5px; font-weight: 800; }
+        .hero p { color: var(--text-light); margin: 0 0 25px; }
+
+        .search-bar {
+            background: white; max-width: 900px; margin: 0 auto; padding: 10px;
+            border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08); border: 1px solid #e2e8f0;
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+        }
+        .search-input, .search-select { padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; flex: 1; font-family: inherit; font-size: 0.9rem; }
+        .filter-btn { padding: 12px 25px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .filter-btn:hover { background: #1e293b; }
+
+        /* SAFETY BANNER */
+        .safety-banner {
+            background: #fff1f2; border: 1px solid #fecaca; padding: 15px; border-radius: 8px; 
+            margin: 0 auto 30px; max-width: 1200px; width: 90%;
+            color: #991b1b; font-size: 0.9rem; display: flex; gap: 10px; align-items: center;
+        }
+
+        /* --- FEED GRID --- */
+        .feed-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+
+        .card { 
+            background: white; border-radius: 16px; overflow: hidden; 
+            border: 1px solid #e2e8f0; transition: transform 0.2s, box-shadow 0.2s; 
+            cursor: pointer; position: relative; display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .card.is-sold { opacity: 0.8; filter: grayscale(20%); }
+
+        /* FEATURED STYLES */
+        .card.featured {
+            border: 2px solid #f59e0b; /* Gold Border */
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+            order: -1; 
+        }
+        .featured-badge {
+            position: absolute; top: 45px; left: 0; width: auto;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; padding: 4px 12px; 
+            border-top-right-radius: 20px; border-bottom-right-radius: 20px;
+            font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+            z-index: 20; box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .card-img-wrap { height: 220px; overflow: hidden; position: relative; background: #cbd5e1; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+
+        /* STATUS BADGE */
+        .badge { 
+            position: absolute; top: 0; left: 0; width: 100%; padding: 12px 0; 
+            text-align: center; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px;
+            text-transform: uppercase; color: white; z-index: 10;
+        }
+        .bg-rent { background: rgba(15, 23, 42, 0.95); } 
+        .bg-sale { background: rgba(245, 158, 11, 0.95); } 
+        .bg-sold { background: rgba(239, 68, 68, 0.95); }
+        .bg-shared { background: rgba(168, 85, 247, 0.95); } 
+
+        .fav-btn {
+            position: absolute; top: 10px; right: 10px; z-index: 20;
+            background: white; border: none; width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; font-size: 1.2rem; color: #ef4444;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .fav-btn:hover { transform: scale(1.1); background: #fee2e2; }
+
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        
+        /* NEW: VERIFIED AGENT BADGE */
+        .verified-badge { 
+            color: #16a34a; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 4px; margin-bottom: 5px; 
+        }
+
+        /* NEW: VIDEO AVAILABLE BADGE (ON CARD) */
+        .vid-badge {
+            position: absolute; bottom: 10px; right: 10px;
+            background: rgba(0,0,0,0.7); color: white;
+            padding: 4px 10px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700;
+            display: flex; align-items: center; gap: 5px;
+            z-index: 15;
+        }
+
+        /* NEW: STAR RATING BADGE */
+        .star-badge {
+            position: absolute; bottom: 10px; left: 10px;
+            background: white; color: #f59e0b; padding: 4px 8px;
+            border-radius: 12px; font-size: 0.8rem; font-weight: 800;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 4px;
+            z-index: 15;
+        }
+
+        /* NEW: REVIEWS IN MODAL */
+        .modal-reviews { margin-top: 30px; border-top: 1px solid #f1f5f9; padding-top: 20px; }
+        .review-item { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        .review-header { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+        .review-text { font-size: 0.9rem; color: #475569; }
+        .star-input i { font-size: 1.5rem; color: #cbd5e1; cursor: pointer; transition: 0.2s; }
+        .star-input i.active { color: #f59e0b; }
+
+        .price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+        .title { font-size: 1rem; font-weight: 600; margin: 5px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .location { font-size: 0.85rem; color: var(--text-light); margin-bottom: 10px; }
+        .card-meta { margin-top: auto; padding-top: 15px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 15px; }
+
+        .card-action-btn {
+            display: block; width: 100%; padding: 10px; text-align: center; border-radius: 8px;
+            font-weight: 700; text-decoration: none; transition: 0.2s; font-size: 0.9rem; border: none; cursor: pointer;
+        }
+        .btn-call-card { background: var(--success); color: white; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-call-card:hover { background: #059669; }
+        .btn-sold-card { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; pointer-events: none; }
+
+        /* NEW: AD SPACE */
+        .ad-slot { 
+            grid-column: 1 / -1; background: #f1f5f9; border: 2px dashed #cbd5e1; 
+            border-radius: 12px; padding: 30px; text-align: center; color: #64748b; font-weight: 600;
+            display: none; /* Hidden until you get sponsors */
+        }
+
+        /* --- 5. FOOTER --- */
+        footer { background: var(--primary); color: white; padding: 80px 10% 40px; margin-top: 50px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .f-brand { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; }
+        .f-brand span { color: var(--accent); }
+        .f-link { display: block; color: #94a3b8; margin-bottom: 12px; font-size: 0.95rem; cursor: pointer; transition: 0.2s; text-decoration: none; }
+        .f-link:hover { color: var(--accent); transform: translateX(5px); }
+        .copyright { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; color: #64748b; font-size: 0.9rem; }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; width: 100%; max-width: 1000px; height: 85vh; border-radius: 16px; overflow: hidden; display: flex; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4); position: relative; }
+        .modal-gallery { flex: 1.5; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+        .main-display { width: 100%; height: 100%; object-fit: contain; }
+        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .prev-btn { left: 20px; } .next-btn { right: 20px; }
+        .modal-info { flex: 1; padding: 30px; overflow-y: auto; background: white; display: flex; flex-direction: column; }
+        .close-btn { position: absolute; top: 15px; right: 15px; width: 32px; height: 32px; background: #f1f5f9; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .tag-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; color: white; }
+        .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .spec-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .spec-label { display: block; font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; }
+        .spec-value { display: block; font-size: 1rem; color: var(--primary); font-weight: 700; }
+        .call-btn { margin-top: auto; background: var(--success); color: white; padding: 15px; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 700; display: block; cursor: pointer; }
+        
+        /* NEW: SERVICE BANNER (CROSS-SELLING) */
+        .service-banner {
+            background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 15px; margin-top: 20px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s;
+        }
+        .service-banner:hover { background: #e0f2fe; }
+        .service-icon { font-size: 2rem; color: #0284c7; }
+
+        /* --- NEW: VIDEO PLAYER STYLES --- */
+        .video-container { margin-top: 20px; border-radius: 12px; overflow: hidden; background: black; }
+        video { width: 100%; display: block; max-height: 400px; }
+
+        /* AUTH POPUP */
+        .auth-popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 3000; justify-content: center; align-items: center; }
+        .auth-box { background: white; padding: 40px; border-radius: 16px; text-align: center; max-width: 400px; width: 90%; }
+        .auth-btn-row { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+        .auth-btn { flex: 1; padding: 12px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+        .btn-login { background: var(--primary); color: white; }
+        .btn-signup { background: white; border: 1px solid #cbd5e1; color: var(--primary); }
+
+        /* CONTENT MODAL */
+        .modal-content-text { line-height: 1.6; color: #475569; }
+        .modal-content-text h3 { margin-top: 20px; margin-bottom: 10px; color: var(--primary); font-size: 1.2rem; }
+        .modal-content-text ul { padding-left: 20px; margin-bottom: 15px; }
+        .modal-content-text li { margin-bottom: 8px; }
+
+        /* Report Form Styles */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-dark); }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+    </style>
+</head>
+<body>
+    
+    <nav class="navbar">
+        <a href="index.html" class="brand" title="Back to Home">
+            <div class="brand-icon"><i class="ph ph-house-line"></i></div>
+            Inzu<span>Link</span>
+        </a>
+        <div class="nav-center">
+            </div>
+        <div class="nav-right" id="navUserSection">
+            <a href="login.html" class="btn-nav-outline">Log In</a>
+            <a href="signup.html" class="btn-nav-primary">Sign Up</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Find Your Next Property</h1>
+        <p>Search houses, land, and shared rooms across Rwanda.</p>
+        <div class="search-bar">
+            <input type="text" id="sLocation" class="search-input" placeholder="📍 Location (e.g. Kigali)...">
+            <select id="sType" class="search-select">
+                <option value="All">All Types</option>
+                <option value="Rent">For Rent</option>
+                <option value="Shared">Roommate / Shared</option>
+                <option value="Sale">For Sale</option>
+            </select>
+            <select id="sCategory" class="search-select">
+                <option value="All">All Categories</option>
+                <option value="House">House</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Land">Land</option>
+            </select>
+            <input type="number" id="sMaxPrice" class="search-input" placeholder="💰 Max Price">
+            <button class="filter-btn" onclick="applyFilters()">Search</button>
+            <button class="filter-btn" onclick="findNearMe()" style="background:#f59e0b; margin-left:10px;">
+                <i class="ph ph-navigation-arrow"></i> Near Me
+            </button>
+            
+            <a href="contract.html" class="btn-nav-outline" style="margin-left:15px; border:none; color:var(--primary);">
+                <i class="ph ph-file-text"></i> Contract Tool
+            </a>
+        </div>
+        <div style="margin-top: 15px;">
+            <button onclick="toggleMap()" style="background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; text-decoration:underline; font-size: 0.9rem;">Show/Hide Map View</button>
+        </div>
+        <div id="feedMap" style="height: 400px; width: 100%; max-width:1200px; margin: 20px auto; border-radius: 12px; display: none; border:2px solid #e2e8f0; z-index: 1;"></div>
+    </div>
+    
+    <div class="safety-banner">
+        <i class="ph ph-warning-circle" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>Safety First:</strong> NEVER pay any money (Caution, Advance, or "Booking Fee") before visiting the property physically and meeting the landlord. InzuLink is not responsible for payments made outside the platform.
+        </div>
+    </div>
+
+    <div class="feed-container" id="houseList">
+        <div style="text-align: center; padding: 40px; color: #94a3b8; grid-column: 1/-1;">Loading...</div>
+    </div>
+
+    <div class="ad-slot" id="adBanner">
+        📢 ADVERTISEMENT SPACE: Contact us to place your banner here. (+250789446462)
+    </div>
+
+    <footer style="background:var(--primary); padding:30px 5%; text-align:center; margin-top:50px;">
+        <div style="font-weight:800; font-size:1.2rem; color:white; margin-bottom:15px;">
+            Inzu<span style="color:var(--accent);">Link</span>
+        </div>
+        
+        <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; font-size:0.9rem; color:#94a3b8; margin-bottom:20px;">
+            <span style="cursor:pointer;" onclick="openContentModal('about')">About</span>
+            <span style="cursor:pointer;" onclick="openContentModal('terms')">Terms</span>
+            <span style="cursor:pointer;" onclick="openContentModal('privacy')">Privacy</span>
+            <span style="cursor:pointer;" onclick="openContentModal('safety')">Safety</span>
+            <a href="contract.html" style="color:#f59e0b; font-weight:700;">Contract Tool</a>
+        </div>
+
+        <div style="font-size:0.8rem; color:#64748b; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px;">
+            © 2026 InzuLink. Kigali, Rwanda.
+        </div>
+    </footer>
+
+    <div class="sticky-ad">
+        <div class="ad-placeholder">
+            📢 AD SPACE: Moving? Call +250 788... (Your Future Client)
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="closeModal()">✕</div>
+            <div class="modal-gallery">
+                <button class="nav-arrow prev-btn" id="btnPrev" onclick="changeModalImage(-1)">&#10094;</button>
+                <img src="" class="main-display" id="fullImage">
+                <button class="nav-arrow next-btn" id="btnNext" onclick="changeModalImage(1)">&#10095;</button>
+            </div>
+            <div class="modal-info">
+                <div>
+                    <span id="modalTypeBadge" class="tag-pill bg-rent">Rent</span>
+                    <h2 class="modal-title" id="modalTitle">Title</h2>
+                    <div style="color: #64748b; margin-bottom: 20px;" id="modalLocation">📍 Location</div>
+                    <div class="modal-price" id="modalPrice">RWF 0</div>
+                </div>
+                <div class="specs-grid">
+                    <div class="spec-box"><span class="spec-label">Category</span><span class="spec-value" id="modalCat">-</span></div>
+                    <div class="spec-box"><span class="spec-label" id="dynLabel">Bedrooms</span><span class="spec-value" id="dynValue">-</span></div>
+                    <div class="spec-box" id="upiBox" style="display:none;"><span class="spec-label">UPI</span><span class="spec-value" id="modalUPI">-</span></div>
+                </div>
+                <div style="line-height: 1.6; color: #475569; margin-bottom: 30px;">
+                    <strong style="color: var(--primary); display:block; margin-bottom:5px;">Description</strong>
+                    <span id="modalDesc">...</span>
+                </div>
+                
+                <div id="serviceArea"></div>
+
+                <div id="modalVideoArea" class="video-container" style="display:none;"></div>
+
+                <div class="modal-reviews">
+                    <h3 style="margin-top:0;">Reviews</h3>
+                    <div id="reviewsList" style="max-height:200px; overflow-y:auto; margin-bottom:15px;">
+                        <div style="color:#94a3b8;">Loading reviews...</div>
+                    </div>
+                    
+                    <div style="background:#fffbeb; padding:15px; border-radius:8px; border:1px solid #fcd34d;">
+                        <strong style="display:block; margin-bottom:10px;">Write a Review</strong>
+                        <div class="star-input" id="starInput" style="margin-bottom:10px;">
+                            <i class="ph ph-star" onclick="setRating(1)"></i>
+                            <i class="ph ph-star" onclick="setRating(2)"></i>
+                            <i class="ph ph-star" onclick="setRating(3)"></i>
+                            <i class="ph ph-star" onclick="setRating(4)"></i>
+                            <i class="ph ph-star" onclick="setRating(5)"></i>
+                        </div>
+                        <textarea id="reviewComment" style="width:100%; padding:10px; border-radius:6px; border:1px solid #cbd5e1; box-sizing:border-box;" placeholder="How was this property?"></textarea>
+                        <button onclick="submitReview()" style="background:#0f172a; color:white; border:none; padding:8px 15px; border-radius:6px; font-weight:700; cursor:pointer; margin-top:10px;">Post Review</button>
+                    </div>
+                </div>
+
+                <button class="call-btn" id="modalPhone" style="margin-top:20px;">📞 Chat on WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-popup" id="loginModal">
+        <div class="auth-box">
+            <i class="ph ph-lock-key" style="font-size: 3rem; color: #f59e0b; margin-bottom: 20px;"></i>
+            <h2>Log In to Contact</h2>
+            <p style="color:#64748b; line-height:1.6;">To verify quality, please login to view phone numbers.</p>
+            <div class="auth-btn-row">
+                <a href="login.html" class="auth-btn btn-login">Log In</a>
+                <a href="signup.html" class="auth-btn btn-signup">Sign Up</a>
+            </div>
+            <div style="margin-top:15px; font-size:0.9rem; color:#94a3b8; cursor:pointer; text-decoration:underline;" onclick="closeAuthModal()">Continue browsing</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="contentModal">
+        <div class="modal-box">
+            <i class="ph ph-x close-modal" onclick="closeModals()"></i>
+            <div class="modal-title" id="mTitle">Title</div>
+            <div class="modal-content-text" id="mBody">...</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-box">
+            <i class="ph ph-x close-modal" onclick="closeModals()"></i>
+            <div class="modal-title" style="color:#ef4444;"><i class="ph ph-warning-circle"></i> Report an Issue</div>
+            <p>Did you find a fake listing or experience a bug? Let us know.</p>
+            <form onsubmit="submitReport(event)">
+                <div class="form-group">
+                    <label class="form-label">Issue Type</label>
+                    <select class="form-input">
+                        <option>Fake Listing / Scam</option>
+                        <option>Technical Bug</option>
+                        <option>Harassment</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Details</label>
+                    <textarea class="form-input" rows="4" placeholder="Please describe what happened..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Your Email (Optional)</label>
+                    <input type="email" class="form-input" placeholder="For follow up">
+                </div>
+                <button type="submit" class="btn-signup" style="width:100%; border:none; padding:12px; cursor:pointer;">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. SMART NAVBAR & AUTH ---
+        let currentUser = null;
+        try { currentUser = JSON.parse(localStorage.getItem('user')); } catch(e){}
+
+        const navCenter = document.querySelector('.nav-center');
+        const authArea = document.getElementById('navUserSection');
+
+        if(currentUser) {
+            let roleClass = currentUser.role==='Landlord' ? 'role-landlord' : (currentUser.role==='Admin'?'role-admin':'role-seeker');
+            let dashLink = currentUser.role==='Landlord' ? 'landlord.html' : (currentUser.role==='Admin'?'dashboard.html':'seeker.html');
+            let dashLabel = currentUser.role==='Landlord' ? 'Landlord Panel' : (currentUser.role==='Admin'?'Admin Panel':'My Wishlist');
+            
+            let postLabel = "List a Property";
+            let postIcon = "ph-plus-circle";
+            if (currentUser.role === 'Seeker') {
+                postLabel = "Find a Roommate";
+                postIcon = "ph-users";
+            }
+
+            navCenter.innerHTML = `
+                <a href="index.html" class="nav-link"><i class="ph ph-house"></i> Home</a>
+                <a href="post-property.html" class="nav-link"><i class="ph ${postIcon}"></i> ${postLabel}</a>
+                <a href="seeker.html" class="nav-link"><i class="ph ph-heart"></i> Saved Homes</a>
+            `;
+            
+            authArea.innerHTML = `
+                <div class="user-menu">
+                    <span class="role-badge ${roleClass}">${currentUser.role}</span>
+                    <span>${currentUser.name.split(' ')[0]}</span>
+                    <a href="${dashLink}" class="btn-nav-primary">${dashLabel}</a>
+                    <button class="btn-logout" onclick="logout()" title="Logout"><i class="ph ph-sign-out" style="font-size:1.2rem;"></i></button>
+                </div>
+            `;
+        } else {
+            navCenter.innerHTML = `
+                <a href="index.html" class="nav-link"><i class="ph ph-house"></i> Home</a>
+                <a href="login.html" class="nav-link"><i class="ph ph-plus-circle"></i> List a Property</a>
+                <a href="login.html" class="nav-link"><i class="ph ph-heart"></i> Saved Homes</a>
+            `;
+        }
+
+        function logout() { localStorage.removeItem('user'); window.location.reload(); }
+        function showAuthModal() { document.getElementById('loginModal').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('loginModal').style.display = 'none'; }
+
+        // --- 2. MAPS & NEAR ME ---
+        let feedMap;
+        let markers = [];
+        function toggleMap() {
+            const mapDiv = document.getElementById('feedMap');
+            if(mapDiv.style.display === 'none') {
+                mapDiv.style.display = 'block';
+                if(!feedMap) initFeedMap();
+                else feedMap.invalidateSize(); 
+            } else { mapDiv.style.display = 'none'; }
+        }
+
+        function initFeedMap() {
+            feedMap = L.map('feedMap').setView([-1.9441, 30.0619], 12); 
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(feedMap);
+            plotHousesOnMap(filteredHouses);
+        }
+
+        function plotHousesOnMap(houses) {
+            if(!feedMap) return;
+            markers.forEach(m => feedMap.removeLayer(m));
+            markers = [];
+            houses.forEach(h => {
+                if(h.latitude && h.longitude) {
+                    const m = L.marker([h.latitude, h.longitude]).addTo(feedMap)
+                        .bindPopup(`<b>${h.title}</b><br>RWF ${new Intl.NumberFormat('en-RW').format(h.price_per_month)}`);
+                    markers.push(m);
+                }
+            });
+        }
+        
+        function findNearMe() {
+            if (!navigator.geolocation) return alert("Error: Your browser does not support Geolocation.");
+            const btn = document.querySelector('.filter-btn i.ph-navigation-arrow').parentNode;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Locating...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+
+                    filteredHouses.sort((a, b) => {
+                        if (!a.latitude || !a.longitude) return 1;
+                        if (!b.latitude || !b.longitude) return -1;
+                        return getDistance(userLat, userLng, a.latitude, a.longitude) - getDistance(userLat, userLng, b.latitude, b.longitude);
+                    });
+                    renderFeed(filteredHouses);
+                    if(document.getElementById('feedMap').style.display === 'none') toggleMap();
+                    if(feedMap) {
+                        feedMap.setView([userLat, userLng], 13);
+                        L.circleMarker([userLat, userLng], { color: '#2563eb', radius: 10, fillOpacity: 1 }).addTo(feedMap).bindPopup("You are here").openPopup();
+                    }
+                    btn.innerHTML = originalText; btn.disabled = false;
+                }, 
+                (error) => {
+                    alert("⚠️ Location Access Denied or Unavailable.");
+                    btn.innerHTML = originalText; btn.disabled = false;
+                }, { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function getDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; const dLat = (lat2-lat1)*(Math.PI/180); const dLon = (lon2-lon1)*(Math.PI/180);
+            const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*(Math.PI/180))*Math.cos(lat2*(Math.PI/180))*Math.sin(dLon/2)*Math.sin(dLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        }
+
+        // --- 3. FEED LOGIC ---
+        let allHouses = []; 
+        let filteredHouses = [];
+        let currentModalImages = [];
+        let currentGalleryImageIndex = 0;
+        let currentRating = 0;
+        let currentPropId = 0;
+
+        async function loadHouses() {
+            try {
+                const response = await fetch('https://inzulink-v1.onrender.com/api/properties');
+                allHouses = await response.json(); 
+                filteredHouses = allHouses;
+                renderFeed(filteredHouses);
+                if(feedMap) plotHousesOnMap(filteredHouses);
+                fetch('https://inzulink-v1.onrender.com/api/analytics/visit', { method: 'POST' }); 
+            } catch (error) { console.error(error); }
+        }
+
+        function renderFeed(list) {
+            const container = document.getElementById('houseList');
+            container.innerHTML = '';
+            if(list.length === 0) { container.innerHTML = '<div style="text-align:center; padding:40px; color:#94a3b8; grid-column:1/-1;">No properties found.</div>'; return; }
+
+            list.forEach(house => {
+                const isSold = house.status === 'Sold';
+                const isSale = house.listing_type === 'Sale';
+                const isShared = house.listing_type === 'Shared'; 
+                
+                let cardClass = isSold ? 'card is-sold' : 'card';
+                if(house.is_featured && !isSold) cardClass += ' featured';
+
+                let featuredHTML = (house.is_featured && !isSold) 
+                    ? `<div class="featured-badge"><i class="ph ph-star-fill"></i> Promoted</div>` 
+                    : '';
+
+                let videoBadge = house.video_path 
+                    ? `<div class="vid-badge"><i class="ph ph-video-camera"></i> Video Tour</div>` 
+                    : '';
+
+                let verifiedHTML = house.is_verified_agent 
+                    ? `<div class="verified-badge"><i class="ph ph-seal-check-fill"></i> Verified Agent</div>` 
+                    : '';
+
+                // STAR RATING
+                let ratingHTML = '';
+                if(house.review_count > 0) {
+                    ratingHTML = `<div class="star-badge"><i class="ph ph-star-fill"></i> ${house.avg_rating} (${house.review_count})</div>`;
+                }
+
+                let badgeClass = isSold ? 'bg-sold' : (isSale ? 'bg-sale' : (isShared ? 'bg-shared' : 'bg-rent'));
+                let badgeText = isSold ? 'SOLD' : (isSale ? 'SALE' : (isShared ? 'ROOMMATE' : 'RENT'));
+                
+                const price = new Intl.NumberFormat('en-RW').format(house.price_per_month);
+                let images = house.images && house.images.length > 0 ? house.images.map(path => `https://inzulink-v1.onrender.com/${path.replace(/\\/g, '/')}`) : ['https://via.placeholder.com/600x400'];
+                
+                let metaText = house.category === 'Land' ? `📐 ${house.land_size || 'N/A'} m²` : `🛏️ ${house.bedrooms} Beds`;
+
+                let buttonHTML = isSold 
+                    ? `<button class="card-action-btn btn-sold-card">Unavailable</button>` 
+                    : `<button class="card-action-btn btn-call-card" onclick="event.stopPropagation(); tryContact(${house.property_id}, '${house.contact_phone}', '${house.title}')">
+                        <i class="ph ph-whatsapp-logo"></i> WhatsApp
+                       </button>`;
+
+                const card = document.createElement('div');
+                card.className = cardClass; 
+                card.onclick = () => openDetails(house);
+
+                card.innerHTML = `
+                    <div class="card-img-wrap" onmouseenter="startHoverSlide(this.querySelector('img'), '${images.join(',')}')" onmouseleave="stopHoverSlide(this.querySelector('img'), '${images[0]}')">
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                        ${featuredHTML}
+                        ${videoBadge}
+                        ${ratingHTML}
+                        <button class="fav-btn" onclick="event.stopPropagation(); toggleFav(${house.property_id})">❤</button>
+                        <img src="${images[0]}" class="card-img">
+                    </div>
+                    <div class="card-body">
+                        ${verifiedHTML} <div class="price">RWF ${price}</div>
+                        <div class="title">${house.title}</div>
+                        <div class="location">📍 ${house.sector}, ${house.district}</div>
+                        <div class="card-meta">
+                            <span>${metaText}</span>
+                            <span>${house.category}</span>
+                        </div>
+                        ${buttonHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function startHoverSlide(imgElement, imagesString) {
+            const images = imagesString.split(',');
+            if (images.length <= 1) return;
+            let i = 0;
+            if(imgElement.dataset.interval) clearInterval(imgElement.dataset.interval);
+            const interval = setInterval(() => {
+                i = (i + 1) % images.length;
+                imgElement.style.opacity = 0.8;
+                setTimeout(() => {
+                    imgElement.src = images[i];
+                    imgElement.style.opacity = 1;
+                }, 100);
+            }, 1200);
+            imgElement.dataset.interval = interval;
+        }
+
+        function stopHoverSlide(imgElement, firstImage) {
+            if(imgElement.dataset.interval) {
+                clearInterval(imgElement.dataset.interval);
+                imgElement.dataset.interval = null;
+            }
+            imgElement.src = firstImage;
+            imgElement.style.opacity = 1;
+        }
+
+        function applyFilters() {
+            const loc = document.getElementById('sLocation').value.toLowerCase();
+            const type = document.getElementById('sType').value;
+            const cat = document.getElementById('sCategory').value;
+            const maxPrice = document.getElementById('sMaxPrice').value;
+            if(loc) fetch('https://inzulink-v1.onrender.com/api/analytics/search', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({term:loc}) });
+            filteredHouses = allHouses.filter(house => {
+                const matchLoc = house.district.toLowerCase().includes(loc) || house.sector.toLowerCase().includes(loc);
+                const matchType = type === 'All' || house.listing_type === type;
+                const matchCat = cat === 'All' || house.category === cat;
+                const matchPrice = maxPrice === '' || Number(house.price_per_month) <= Number(maxPrice);
+                return matchLoc && matchType && matchCat && matchPrice;
+            });
+            renderFeed(filteredHouses);
+            plotHousesOnMap(filteredHouses);
+        }
+
+        function tryContact(id, phone, title) {
+            if(!currentUser) { showAuthModal(); return; }
+            if(!phone || phone === 'undefined' || phone === 'null') return alert("No phone number listed by Landlord.");
+            fetch(`https://inzulink-v1.onrender.com/api/properties/${id}/click`, { method: 'POST' });
+
+            let cleanPhone = phone.replace(/[^0-9]/g, '');
+            if(cleanPhone.startsWith('07')) cleanPhone = '250' + cleanPhone.substring(1);
+            if(cleanPhone.startsWith('7')) cleanPhone = '250' + cleanPhone;
+
+            const text = encodeURIComponent(`Hello, I saw your property "${title}" on InzuLink. Is it still available?`);
+            window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+        }
+
+        async function toggleFav(propId) {
+            if(!currentUser) { showAuthModal(); return; }
+            try {
+                const res = await fetch('https://inzulink-v1.onrender.com/api/favorites', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ userId: currentUser.id, propertyId: propId })
+                });
+                const data = await res.json();
+                alert(data.message);
+            } catch(e) { console.error(e); }
+        }
+
+        // --- OPEN DETAILS (Includes Reviews & Video) ---
+        function openDetails(house) {
+            currentGalleryImageIndex = 0;
+            currentModalImages = house.images && house.images.length > 0 ? house.images.map(p => `https://inzulink-v1.onrender.com/${p.replace(/\\/g, '/')}`) : ['https://via.placeholder.com/600x400'];
+            
+            document.getElementById('modalTitle').innerText = house.title;
+            document.getElementById('modalLocation').innerText = `📍 ${house.sector}, ${house.district}`;
+            document.getElementById('modalPrice').innerText = `RWF ${new Intl.NumberFormat('en-RW').format(house.price_per_month)}`;
+            document.getElementById('modalCat').innerText = house.category;
+            document.getElementById('modalDesc').innerText = house.description || "No description provided.";
+            
+            // --- LOAD REVIEWS ---
+            currentPropId = house.property_id;
+            loadReviews(house.property_id);
+            currentRating = 0; 
+            updateStarsUI(); 
+            document.getElementById('reviewComment').value = ''; 
+            // --------------------
+
+            const badge = document.getElementById('modalTypeBadge');
+            const isSold = house.status === 'Sold';
+            const isSale = house.listing_type === 'Sale';
+            const isShared = house.listing_type === 'Shared';
+
+            if(isSold) { badge.innerText = "SOLD"; badge.className = "tag-pill bg-sold"; }
+            else if(isSale) { badge.innerText = "FOR SALE"; badge.className = "tag-pill bg-sale"; }
+            else if(isShared) { badge.innerText = "ROOMMATE"; badge.className = "tag-pill bg-shared"; }
+            else { badge.innerText = "FOR RENT"; badge.className = "tag-pill bg-rent"; }
+            
+            const dLabel = document.getElementById('dynLabel');
+            const dValue = document.getElementById('dynValue');
+            if (house.category === 'Land') { dLabel.innerText = "Plot Size"; dValue.innerText = (house.land_size || 'N/A') + ' m²'; } 
+            else { dLabel.innerText = "Bedrooms"; dValue.innerText = house.bedrooms; }
+            
+            const upiBox = document.getElementById('upiBox');
+            if (house.upi && house.upi !== 'null') { upiBox.style.display = 'block'; document.getElementById('modalUPI').innerText = house.upi; } 
+            else { upiBox.style.display = 'none'; }
+            
+            document.getElementById('serviceArea').innerHTML = `
+                <div class="service-banner" onclick="window.open('tel:0788123456')">
+                    <i class="ph ph-truck service-icon"></i>
+                    <div>
+                        <div style="font-weight:700; color:#0f172a;">Need Moving Services?</div>
+                        <div style="font-size:0.85rem; color:#64748b;">Get 10% off with our trusted partner. Click to call.</div>
+                    </div>
+                </div>
+            `;
+
+            // --- VIDEO PLAYER LOGIC ---
+            const vidArea = document.getElementById('modalVideoArea');
+            if (house.video_path) {
+                vidArea.style.display = 'block';
+                const vidUrl = `https://inzulink-v1.onrender.com/${house.video_path.replace(/\\/g, '/')}`;
+                vidArea.innerHTML = `
+                    <div style="font-weight:700; color:white; padding:10px; background:#000; display:flex; align-items:center; gap:8px;">
+                        <i class="ph ph-video-camera"></i> Video Tour
+                    </div>
+                    <video controls controlsList="nodownload" style="width:100%;">
+                        <source src="${vidUrl}" type="video/mp4">
+                        Your browser does not support video.
+                    </video>`;
+            } else {
+                vidArea.style.display = 'none';
+                vidArea.innerHTML = '';
+            }
+
+            const btn = document.getElementById('modalPhone');
+            if(isSold) {
+                btn.innerText = "Unavailable"; btn.onclick = null; btn.className = "call-btn btn-disabled";
+            } else {
+                btn.innerHTML = `<i class="ph ph-whatsapp-logo" style="font-size:1.2rem; margin-right:5px;"></i> Chat on WhatsApp`; 
+                btn.className = "call-btn";
+                btn.onclick = () => tryContact(house.property_id, house.contact_phone, house.title);
+            }
+
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            if(currentModalImages.length > 1) { btnPrev.style.display = 'flex'; btnNext.style.display = 'flex'; } 
+            else { btnPrev.style.display = 'none'; btnNext.style.display = 'none'; }
+            updateGalleryImage();
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        // --- REVIEW FUNCTIONS ---
+        async function loadReviews(pid) {
+            const list = document.getElementById('reviewsList');
+            list.innerHTML = 'Loading...';
+            try {
+                const res = await fetch(`https://inzulink-v1.onrender.com/api/reviews/${pid}`);
+                const reviews = await res.json();
+                
+                if(reviews.length === 0) {
+                    list.innerHTML = '<div style="color:#94a3b8; font-style:italic;">No reviews yet. Be the first!</div>';
+                    return;
+                }
+
+                list.innerHTML = reviews.map(r => `
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span>${r.full_name}</span>
+                            <span style="color:#f59e0b;">★ ${r.rating}.0</span>
+                        </div>
+                        <div class="review-text">"${r.comment}"</div>
+                    </div>
+                `).join('');
+            } catch(e) { list.innerHTML = 'Error loading.'; }
+        }
+
+        function setRating(n) {
+            currentRating = n;
+            updateStarsUI();
+        }
+
+        function updateStarsUI() {
+            const stars = document.querySelectorAll('#starInput i');
+            stars.forEach((s, index) => {
+                if(index < currentRating) {
+                    s.classList.remove('ph-star'); s.classList.add('ph-star-fill', 'active');
+                } else {
+                    s.classList.add('ph-star'); s.classList.remove('ph-star-fill', 'active');
+                }
+            });
+        }
+
+        async function submitReview() {
+            if(!currentUser) return showAuthModal();
+            if(currentRating === 0) return alert("Please select a star rating.");
+            const comment = document.getElementById('reviewComment').value;
+
+            try {
+                const res = await fetch('https://inzulink-v1.onrender.com/api/reviews', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ property_id: currentPropId, user_id: currentUser.id, rating: currentRating, comment })
+                });
+                const data = await res.json();
+                
+                if(res.ok) {
+                    alert("Review Submitted!");
+                    loadReviews(currentPropId);
+                    loadHouses(); 
+                } else {
+                    alert(data.error);
+                }
+            } catch(e) { alert("Server Error"); }
+        }
+
+        function changeModalImage(direction) { if (currentModalImages.length <= 1) return; currentGalleryImageIndex += direction; if (currentGalleryImageIndex >= currentModalImages.length) currentGalleryImageIndex = 0; if (currentGalleryImageIndex < 0) currentGalleryImageIndex = currentModalImages.length - 1; updateGalleryImage(); }
+        function updateGalleryImage() { document.getElementById('fullImage').src = currentModalImages[currentGalleryImageIndex]; }
+        function closeModal() { 
+            document.getElementById('detailModal').style.display = 'none'; 
+            document.getElementById('modalVideoArea').innerHTML = ''; 
+        }
+        
+        // --- MODAL & CONTENT LOGIC ---
+        const contentData = {
+            'privacy': {
+                title: "Privacy Policy",
+                body: `
+                    <h3>1. Information We Collect</h3>
+                    <p>We collect information to verify identities and facilitate connections:</p>
+                    <ul>
+                        <li><strong>Personal Data:</strong> Name, Email, Phone Number, National ID (NIDA).</li>
+                        <li><strong>Property Data:</strong> Location, Photos, Prices, and Descriptions.</li>
+                        <li><strong>Usage Data:</strong> Search history and interaction logs.</li>
+                    </ul>
+
+                    <h3>2. How We Use Your Data</h3>
+                    <p>We use your data to:</p>
+                    <ul>
+                        <li>Verify that Landlords are real people (Anti-Fraud).</li>
+                        <li>Connect Tenants to Landlords via WhatsApp/Phone.</li>
+                        <li>Generate legal contracts (Lease Agreements).</li>
+                        <li>Improve platform security and functionality.</li>
+                    </ul>
+
+                    <h3>3. Data Sharing</h3>
+                    <p><strong>We do not sell your personal data.</strong> Your contact details are only shared with other users when you explicitly initiate contact (e.g., by clicking "Chat on WhatsApp"). We may share data with law enforcement if required by Rwandan law.</p>
+
+                    <h3>4. Data Security</h3>
+                    <p>We use industry-standard encryption (Bcrypt) to protect your passwords. However, no method of transmission over the internet is 100% secure.</p>
+
+                    <h3>5. Your Rights</h3>
+                    <p>You have the right to access, correct, or delete your personal data. To request account deletion, please contact support@inzulink.rw.</p>
+                `
+            },
+            'guidelines': {
+                title: "Landlord Guidelines",
+                body: "To keep our platform high-quality:<br>1. <strong>Real Photos Only:</strong> Do not use watermarked or fake images.<br>2. <strong>Accurate Pricing:</strong> Do not bait tenants with low prices.<br>3. <strong>Responsiveness:</strong> Answer calls and WhatsApp messages promptly."
+            },
+            'help': {
+                title: "Help Center",
+                body: "<strong>How do I post?</strong> Create an account, verify your phone, and click 'Post Property'.<br><br><strong>Is it free?</strong> Posting up to 4 houses is free. Unlimited posting requires a Pro account.<br><br><strong>I forgot my password.</strong> Please contact support via WhatsApp."
+            },
+            'terms': {
+                title: "Terms of Service",
+                body: `
+                    <h3>1. Introduction</h3>
+                    <p>Welcome to InzuLink. By accessing our platform, you agree to these Terms. If you do not agree, please do not use our services.</p>
+
+                    <h3>2. Our Role (The "Connector" Clause)</h3>
+                    <p>InzuLink is a technology platform that connects Property Owners (Landlords) with Seekers (Tenants). <strong>We are not a real estate agency.</strong> We do not own, manage, or inspect the properties listed. We are not responsible for any disputes, damages, or losses arising from interactions between users.</p>
+
+                    <h3>3. Account Security</h3>
+                    <p>You are responsible for maintaining the confidentiality of your account password. You agree to provide accurate information (including valid NIDA/Phone numbers) during registration. Fake accounts will be banned immediately.</p>
+
+                    <h3>4. Fees & Payments</h3>
+                    <p><strong>Pro Subscriptions (10,000 RWF)</strong> and <strong>Property Boosts (5,000 RWF)</strong> are non-refundable. These fees cover the cost of hosting and advertising your listing on our platform. They do not guarantee a sale or rental.</p>
+
+                    <h3>5. Prohibited Activities</h3>
+                    <p>You agree NOT to:</p>
+                    <ul>
+                        <li>Post fake or misleading listings.</li>
+                        <li>Use the platform for fraud or money laundering.</li>
+                        <li>Harass or abuse other users.</li>
+                        <li>Post content that violates Rwandan laws or public decency.</li>
+                    </ul>
+
+                    <h3>6. Limitation of Liability</h3>
+                    <p>To the fullest extent permitted by Rwandan law, InzuLink shall not be liable for any indirect, incidental, or consequential damages arising from your use of the service. <strong>You visit properties at your own risk.</strong></p>
+
+                    <h3>7. Governing Law</h3>
+                    <p>These terms are governed by the laws of the Republic of Rwanda. Any disputes shall be resolved in the competent courts of Kigali.</p>
+                `
+            },
+            'safety': {
+                title: "Safety Tips",
+                body: "<span style='color:#ef4444; font-weight:bold;'>NEVER pay money before seeing the house.</span><br><br>1. Visit the property in person.<br>2. Verify the landlord's ownership documents.<br>3. Sign a formal contract."
+            },
+            'about': {
+                title: "About Us",
+                body: "InzuLink was built to solve the housing chaos in Rwanda especially in Kigali and other secondary cities. We believe finding a home should be simple, transparent, and digital."
+            }
+        };
+
+        function openContentModal(key) {
+            const data = contentData[key];
+            if(data) {
+                document.getElementById('mTitle').innerText = data.title;
+                document.getElementById('mBody').innerHTML = data.body;
+                document.getElementById('contentModal').style.display = 'flex';
+            }
+        }
+
+        function openReportModal() { document.getElementById('reportModal').style.display = 'flex'; }
+
+        function closeModals() {
+            document.getElementById('contentModal').style.display = 'none';
+            document.getElementById('reportModal').style.display = 'none';
+            document.getElementById('detailModal').style.display = 'none';
+            document.getElementById('modalVideoArea').innerHTML = ''; 
+        }
+
+        function submitReport(e) {
+            e.preventDefault();
+            alert("Thank you. Your report has been received and our safety team will investigate immediately.");
+            closeModals();
+        }
+
+        window.onclick = function(e) {
+            if(e.target.classList.contains('modal-overlay')) closeModals();
+        }
+
+        loadHouses();
+    </script>
+</body>
+</html>

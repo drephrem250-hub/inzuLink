@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Saved Homes - InzuLink</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* --- CORE VARIABLES (MATCHING MASTER THEME) --- */
+        :root {
+            --primary: #0f172a; 
+            --accent: #f59e0b; 
+            --accent-hover: #d97706;
+            --success: #10b981; 
+            --bg-page: #f8fafc; 
+            --text-main: #334155; 
+            --text-light: #64748b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-page); margin: 0; padding: 0; color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* --- 1. PROFESSIONAL GLASS NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; position: sticky; top: 0; width: 90%; z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+            margin: 0 auto;
+        }
+
+        .brand { 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 1.4rem; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; text-decoration: none;
+        }
+        .brand-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .brand span { color: var(--accent); }
+
+        .nav-center { display: flex; gap: 30px; align-items: center; }
+        .nav-link { 
+            text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.9rem; 
+            transition: 0.2s; position: relative; display: flex; align-items: center; gap: 6px;
+        }
+        .nav-link:hover { color: var(--accent); }
+
+        .nav-right { display: flex; gap: 15px; align-items: center; }
+        
+        .btn-nav-primary { 
+            background: var(--primary); color: white; padding: 8px 20px; border-radius: 8px; 
+            text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s; border: none; cursor: pointer;
+        }
+        .btn-nav-primary:hover { background: #1e293b; transform: translateY(-1px); }
+
+        .user-menu { display: flex; align-items: center; gap: 15px; font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+        .btn-logout { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .btn-logout:hover { color: #ef4444; }
+
+        /* --- PAGE CONTENT --- */
+        .page-header {
+            padding: 40px 5%; text-align: center;
+        }
+        .page-title { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 0; }
+        .page-subtitle { color: var(--text-light); margin-top: 10px; }
+
+        /* --- WISH LIST GRID --- */
+        .feed-container { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+            gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; width: 100%; box-sizing: border-box; flex: 1;
+        }
+
+        /* CARD STYLES (Copied from Feed for consistency) */
+        .card { 
+            background: white; border-radius: 16px; overflow: hidden; 
+            border: 1px solid #e2e8f0; transition: transform 0.2s, box-shadow 0.2s; 
+            cursor: pointer; position: relative; display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        .card-img-wrap { height: 220px; overflow: hidden; position: relative; background: #cbd5e1; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+
+        .badge { 
+            position: absolute; top: 0; left: 0; width: 100%; padding: 12px 0; 
+            text-align: center; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px;
+            text-transform: uppercase; color: white; z-index: 10;
+        }
+        .bg-rent { background: rgba(15, 23, 42, 0.95); } 
+        .bg-sale { background: rgba(245, 158, 11, 0.95); } 
+        .bg-shared { background: rgba(168, 85, 247, 0.95); }
+
+        .verified-badge { 
+            color: #16a34a; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 4px; margin-bottom: 5px; 
+        }
+
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+        .title { font-size: 1rem; font-weight: 600; margin: 5px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .location { font-size: 0.85rem; color: var(--text-light); margin-bottom: 10px; }
+        .card-meta { margin-top: auto; padding-top: 15px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 15px; }
+
+        .btn-remove {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #fecaca;
+            background: #fef2f2; color: #dc2626; font-weight: 700; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-remove:hover { background: #fee2e2; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 60px 20px; grid-column: 1 / -1; }
+        .empty-icon { font-size: 4rem; color: #e2e8f0; margin-bottom: 20px; }
+        .btn-browse { background: var(--primary); color: white; padding: 12px 30px; text-decoration: none; border-radius: 50px; font-weight: 700; display: inline-block; margin-top: 20px; }
+
+        /* --- FOOTER --- */
+        footer { background: var(--primary); color: white; padding: 80px 10% 40px; margin-top: auto; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .f-brand { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; }
+        .f-brand span { color: var(--accent); }
+        .f-link { display: block; color: #94a3b8; margin-bottom: 12px; font-size: 0.95rem; cursor: pointer; transition: 0.2s; text-decoration: none; }
+        .f-link:hover { color: var(--accent); transform: translateX(5px); }
+        .copyright { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; color: #64748b; font-size: 0.9rem; }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; width: 100%; max-width: 1000px; height: 85vh; border-radius: 16px; overflow: hidden; display: flex; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4); position: relative; }
+        .modal-gallery { flex: 1.5; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+        .main-display { width: 100%; height: 100%; object-fit: contain; }
+        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .prev-btn { left: 20px; } .next-btn { right: 20px; }
+        .modal-info { flex: 1; padding: 30px; overflow-y: auto; background: white; display: flex; flex-direction: column; }
+        .close-btn { position: absolute; top: 15px; right: 15px; width: 32px; height: 32px; background: #f1f5f9; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .tag-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; color: white; }
+        .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .spec-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .spec-label { display: block; font-size: 0.7rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; }
+        .spec-value { display: block; font-size: 1rem; color: var(--primary); font-weight: 700; }
+        .call-btn { margin-top: auto; background: var(--success); color: white; padding: 15px; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 700; display: block; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand" title="Back to Home">
+            <div class="brand-icon"><i class="ph ph-house-line"></i></div>
+            Inzu<span>Link</span>
+        </a>
+        <div class="nav-center">
+            <a href="index.html" class="nav-link"><i class="ph ph-house"></i> Home</a>
+            <a href="post-property.html" class="nav-link"><i class="ph ph-users"></i> Find Roommate</a>
+            <a href="feed.html" class="nav-link"><i class="ph ph-globe"></i> Browse Feed</a>
+        </div>
+        <div class="nav-right" id="navUserSection">
+            </div>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="page-title">My Saved Homes</h1>
+        <p class="page-subtitle">Properties you have bookmarked for later.</p>
+    </div>
+
+    <div class="feed-container" id="wishlistContainer">
+        <div style="text-align:center; padding:40px; color:#94a3b8; grid-column:1/-1;">Loading favorites...</div>
+    </div>
+
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="closeModal()">✕</div>
+            <div class="modal-gallery">
+                <button class="nav-arrow prev-btn" id="btnPrev" onclick="changeModalImage(-1)">&#10094;</button>
+                <img src="" class="main-display" id="fullImage">
+                <button class="nav-arrow next-btn" id="btnNext" onclick="changeModalImage(1)">&#10095;</button>
+            </div>
+            <div class="modal-info">
+                <div>
+                    <span id="modalTypeBadge" class="tag-pill bg-rent">Rent</span>
+                    <h2 class="modal-title" id="modalTitle">Title</h2>
+                    <div style="color: #64748b; margin-bottom: 20px;" id="modalLocation">📍 Location</div>
+                    <div class="modal-price" id="modalPrice">RWF 0</div>
+                </div>
+                <div class="specs-grid">
+                    <div class="spec-box"><span class="spec-label">Category</span><span class="spec-value" id="modalCat">-</span></div>
+                    <div class="spec-box"><span class="spec-label" id="dynLabel">Bedrooms</span><span class="spec-value" id="dynValue">-</span></div>
+                    <div class="spec-box" id="upiBox" style="display:none;"><span class="spec-label">UPI</span><span class="spec-value" id="modalUPI">-</span></div>
+                </div>
+                <div style="line-height: 1.6; color: #475569; margin-bottom: 30px;">
+                    <strong style="color: var(--primary); display:block; margin-bottom:5px;">Description</strong>
+                    <span id="modalDesc">...</span>
+                </div>
+                <button class="call-btn" id="modalPhone">📞 Chat on WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <a href="#" class="f-brand">
+                    <div class="brand-icon" style="background:white; color:var(--primary);"><i class="ph ph-house-line"></i></div>
+                    <span style="color:white;">Inzu<span style="color:var(--accent);">Link</span></span>
+                </a>
+                <p style="color:#94a3b8; line-height:1.6;">Simplifying real estate in Rwanda through technology and trust.</p>
+            </div>
+            <div>
+                <strong style="display:block; margin-bottom:20px;">Platform</strong>
+                <a href="feed.html" class="f-link">Browse Homes</a>
+                <a href="post-property.html" class="f-link">List Property</a>
+                <a href="contract.html" class="f-link">Contract Tool</a>
+            </div>
+            <div>
+                <strong style="display:block; margin-bottom:20px;">Support</strong>
+                <a href="#" class="f-link">Help Center</a>
+                <a href="#" class="f-link">Safety Tips</a>
+                <a href="#" class="f-link">Contact Us</a>
+            </div>
+            <div>
+                <strong style="display:block; margin-bottom:20px;">Contact</strong>
+                <div class="f-link"><i class="ph ph-phone"></i> +250 789 446 462</div>
+                <div class="f-link"><i class="ph ph-envelope"></i> info@inzulink.rw</div>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2026 InzuLink. All rights reserved. Built for Rwanda.
+        </div>
+    </footer>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if(!user) window.location.href = 'login.html';
+
+        // 1. HEADER
+        const authArea = document.getElementById('navUserSection');
+        authArea.innerHTML = `
+            <div class="user-menu">
+                <span style="background:#e0f2fe; color:#0284c7; padding:4px 10px; border-radius:20px; font-size:0.7rem; font-weight:800;">${user.role}</span>
+                <span>${user.name.split(' ')[0]}</span>
+                <button class="btn-logout" onclick="logout()" title="Logout"><i class="ph ph-sign-out" style="font-size:1.2rem;"></i></button>
+            </div>
+        `;
+
+        function logout() { localStorage.removeItem('user'); window.location.href = 'index.html'; }
+
+        // 2. LOAD FAVORITES
+        async function loadFavorites() {
+            try {
+                const res = await fetch(`https://inzulink-v1.onrender.com/api/favorites/${user.id}`);
+                const list = await res.json();
+                const container = document.getElementById('wishlistContainer');
+                container.innerHTML = '';
+
+                if(list.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="ph ph-heart-break empty-icon"></i>
+                            <h2 style="color:#0f172a;">No favorites yet</h2>
+                            <p style="color:#64748b;">Browse the feed and click the heart icon to save homes here.</p>
+                            <a href="feed.html" class="btn-browse">Browse Properties</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.forEach(house => {
+                    const price = new Intl.NumberFormat('en-RW').format(house.price_per_month);
+                    let images = house.images && house.images.length > 0 ? house.images.map(path => `https://inzulink-v1.onrender.com/${path.replace(/\\/g, '/')}`) : ['https://via.placeholder.com/600x400'];
+                    let metaText = house.category === 'Land' ? `📐 ${house.land_size || 'N/A'} m²` : `🛏️ ${house.bedrooms} Beds`;
+                    
+                    // Smart Badge Logic
+                    let badgeClass = house.status === 'Sold' ? 'bg-sold' : (house.listing_type === 'Sale' ? 'bg-sale' : (house.listing_type === 'Shared' ? 'bg-shared' : 'bg-rent'));
+                    let badgeText = house.status === 'Sold' ? 'SOLD' : (house.listing_type === 'Sale' ? 'SALE' : (house.listing_type === 'Shared' ? 'ROOMMATE' : 'RENT'));
+
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.onclick = () => openDetails(house); // Reusing the detail view
+
+                    card.innerHTML = `
+                        <div class="card-img-wrap">
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                            <img src="${images[0]}" class="card-img">
+                        </div>
+                        <div class="card-body">
+                            ${house.is_verified_agent ? '<div class="verified-badge"><i class="ph ph-seal-check-fill"></i> Verified Agent</div>' : ''}
+                            <div class="price">RWF ${price}</div>
+                            <div class="title">${house.title}</div>
+                            <div class="location">📍 ${house.sector}, ${house.district}</div>
+                            <div class="card-meta">
+                                <span>${metaText}</span>
+                                <span>${house.category}</span>
+                            </div>
+                            <button class="btn-remove" onclick="event.stopPropagation(); removeFav(${house.property_id})">
+                                <i class="ph ph-trash"></i> Remove
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch(e) { console.error(e); }
+        }
+
+        async function removeFav(propId) {
+            if(confirm("Remove from saved items?")) {
+                await fetch('https://inzulink-v1.onrender.com/api/favorites', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ userId: user.id, propertyId: propId })
+                });
+                loadFavorites(); // Reload list
+            }
+        }
+
+        // --- DETAILS MODAL (Simplified for Wishlist) ---
+        let currentModalImages = [];
+        let currentGalleryImageIndex = 0;
+
+        function openDetails(house) {
+            currentGalleryImageIndex = 0;
+            currentModalImages = house.images && house.images.length > 0 ? house.images.map(p => `https://inzulink-v1.onrender.com/${p.replace(/\\/g, '/')}`) : ['https://via.placeholder.com/600x400'];
+            
+            document.getElementById('modalTitle').innerText = house.title;
+            document.getElementById('modalLocation').innerText = `📍 ${house.sector}, ${house.district}`;
+            document.getElementById('modalPrice').innerText = `RWF ${new Intl.NumberFormat('en-RW').format(house.price_per_month)}`;
+            document.getElementById('modalCat').innerText = house.category;
+            document.getElementById('modalDesc').innerText = house.description || "No description.";
+            
+            const btn = document.getElementById('modalPhone');
+            btn.innerHTML = `<i class="ph ph-whatsapp-logo" style="font-size:1.2rem; margin-right:5px;"></i> Chat on WhatsApp`; 
+            btn.onclick = () => {
+                let cleanPhone = house.contact_phone.replace(/[^0-9]/g, '');
+                if(cleanPhone.startsWith('07')) cleanPhone = '250' + cleanPhone.substring(1);
+                window.open(`https://wa.me/${cleanPhone}`, '_blank');
+            };
+
+            updateGalleryImage();
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function changeModalImage(direction) { if (currentModalImages.length <= 1) return; currentGalleryImageIndex += direction; if (currentGalleryImageIndex >= currentModalImages.length) currentGalleryImageIndex = 0; if (currentGalleryImageIndex < 0) currentGalleryImageIndex = currentModalImages.length - 1; updateGalleryImage(); }
+        function updateGalleryImage() { document.getElementById('fullImage').src = currentModalImages[currentGalleryImageIndex]; }
+        function closeModal() { document.getElementById('detailModal').style.display = 'none'; }
+        window.onclick = function(e) { if(e.target == document.getElementById('detailModal')) closeModal(); }
+
+        loadFavorites();
+    </script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>InzuLink - Rwanda's Digital Real Estate Partner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --primary: #0f172a; 
+            --accent: #f59e0b; 
+            --accent-hover: #d97706;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+        }
+
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; background-color: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        /* --- 1. PROFESSIONAL NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; position: fixed; top: 0; width: 90%; z-index: 1000;
+            background: rgba(255, 255, 255, 0.9); /* Frosted Glass */
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        /* LOGO DESIGN */
+        .brand { 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 1.5rem; font-weight: 900; color: var(--primary); letter-spacing: -0.5px;
+        }
+        .brand-icon {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; width: 35px; height: 35px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .brand span { color: var(--accent); }
+        
+        /* LINKS */
+        .nav-links { display: flex; gap: 30px; font-weight: 600; font-size: 0.95rem; align-items: center; }
+        .nav-item { 
+            cursor: pointer; color: var(--text-dark); position: relative; padding: 5px 0;
+        }
+        .nav-item:hover { color: var(--accent); }
+        .nav-item::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0;
+            background: var(--accent); transition: width 0.3s;
+        }
+        .nav-item:hover::after { width: 100%; }
+        
+        /* AUTH BUTTONS */
+        .btn-auth {
+            padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-align: center; transition: all 0.2s;
+        }
+        .btn-login { color: var(--primary); border: 1px solid #cbd5e1; margin-right: 10px; background: transparent; }
+        .btn-login:hover { border-color: var(--primary); background: #f1f5f9; }
+        .btn-signup { background: var(--primary); color: white; border: 1px solid var(--primary); box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2); }
+        .btn-signup:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+
+        /* --- 2. HERO SECTION --- */
+        .hero {
+            height: 90vh; 
+            /* High Quality Background */
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=2070&auto=format&fit=crop'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; padding: 0 20px;
+            margin-top: 60px; /* Offset for fixed nav */
+        }
+
+        .hero h1 { font-size: 3.5rem; font-weight: 900; margin-bottom: 20px; line-height: 1.2; letter-spacing: -1px; }
+        .hero p { font-size: 1.2rem; margin-bottom: 40px; color: #cbd5e1; max-width: 600px; line-height: 1.6; }
+        
+        .hero-btn {
+            padding: 16px 40px; background: var(--accent); color: white; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4); transition: transform 0.2s;
+        }
+        .hero-btn:hover { transform: translateY(-3px); background: var(--accent-hover); }
+
+        /* --- 3. STATS BAR --- */
+        .stats-bar {
+            display: flex; justify-content: center; gap: 50px; background: white;
+            padding: 40px 20px; margin-top: -50px; position: relative; z-index: 10;
+            max-width: 900px; margin-left: auto; margin-right: auto;
+            border-radius: 16px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1); border: 1px solid #f1f5f9;
+        }
+        .stat-item { text-align: center; border-right: 1px solid #f1f5f9; padding-right: 50px; }
+        .stat-item:last-child { border: none; padding: 0; }
+        .stat-num { font-size: 2rem; font-weight: 900; color: var(--primary); display: block; }
+        .stat-label { font-size: 0.85rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- 4. FEATURES GRID --- */
+        .features { padding: 100px 10%; background: white; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .sub-tag { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; }
+        .section-title { font-size: 2.5rem; color: var(--primary); margin: 10px 0; font-weight: 800; }
+        
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .feature-card { padding: 30px; border-radius: 20px; background: var(--bg-light); border: 1px solid #e2e8f0; transition: 0.3s; }
+        .feature-card:hover { transform: translateY(-10px); background: white; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        .icon-box { 
+            width: 60px; height: 60px; background: #e0f2fe; color: var(--primary); 
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; 
+            font-size: 30px; margin-bottom: 20px; 
+        }
+        .f-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
+        .f-desc { color: var(--text-light); line-height: 1.6; }
+
+        /* --- 5. FOOTER --- */
+        footer { background: var(--primary); color: white; padding: 80px 10% 40px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .f-brand { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .f-link { display: block; color: #94a3b8; margin-bottom: 12px; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
+        .f-link:hover { color: var(--accent); transform: translateX(5px); }
+        .copyright { text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; color: #64748b; font-size: 0.9rem; }
+
+        /* --- MODAL SYSTEM --- */
+        .modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .modal-box { 
+            background: white; width: 90%; max-width: 600px; padding: 40px; border-radius: 16px; 
+            position: relative; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .close-modal { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.5rem; color: #94a3b8; transition: 0.2s; }
+        .close-modal:hover { color: #ef4444; }
+        .modal-title { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 0 0 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; }
+        .modal-content { line-height: 1.6; color: #475569; }
+        .modal-content h3 { margin-top: 20px; margin-bottom: 10px; color: var(--primary); font-size: 1.2rem; }
+        .modal-content ul { padding-left: 20px; margin-bottom: 15px; }
+        .modal-content li { margin-bottom: 8px; }
+        
+        /* Report Form Styles */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-dark); }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+
+        /* MOBILE */
+        @media(max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .stats-bar { flex-direction: column; gap: 30px; width: 80%; }
+            .stat-item { border: none; padding: 0; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .brand-icon { width: 30px; height: 30px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand">
+            <div class="brand-icon"><i class="ph ph-house-line"></i></div>
+            Inzu<span>Link</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="feed.html" class="nav-item">Listings</a>
+            <a href="contract.html" class="nav-item">Contract Tool</a>
+            <a href="careers.html" class="nav-item">Careers</a>
+        </div>
+        <div id="navAuthArea">
+            <a href="login.html" class="btn-auth btn-login">Log In</a>
+            <a href="signup.html" class="btn-auth btn-signup">Sign Up</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Find Your Next Home <br> <span style="color:var(--accent);">Without The Stress.</span></h1>
+        <p>Rwanda's first digital real estate partner. Direct landlord connections, verified listings, and automated lease contracts.</p>
+        <div id="heroBtns">
+            <a href="feed.html" class="hero-btn">
+                Browse Properties <i class="ph ph-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-num" id="livePropCount">500+</span>
+            <span class="stat-label">Active Listings</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num" id="liveUserCount">1.2k+</span>
+            <span class="stat-label">Happy Users</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-num">100%</span>
+            <span class="stat-label">Verified Owners</span>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="section-header">
+            <span class="sub-tag">Why Choose Us</span>
+            <div class="section-title">Everything You Need</div>
+        </div>
+        
+        <div class="grid-3">
+            <div class="feature-card">
+                <div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="ph ph-shield-check"></i></div>
+                <div class="f-title">Verified Listings</div>
+                <p class="f-desc">We verify every premium listing to ensure you avoid scams and get exactly what you see.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box" style="background:#e0f2fe; color:#0284c7;"><i class="ph ph-users"></i></div>
+                <div class="f-title">Roommate Matcher</div>
+                <p class="f-desc">Student? Find a compatible roommate easily based on budget and lifestyle habits.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box" style="background:#fff7ed; color:#ea580c;"><i class="ph ph-file-text"></i></div>
+                <div class="f-title">Instant Contracts</div>
+                <p class="f-desc">Generate a legally binding Rwandan lease agreement PDF in seconds. No lawyers needed.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background:var(--primary); padding:30px 5%; text-align:center; margin-top:50px;">
+        <div style="font-weight:800; font-size:1.2rem; color:white; margin-bottom:15px;">
+            Inzu<span style="color:var(--accent);">Link</span>
+        </div>
+        
+        <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; font-size:0.9rem; color:#94a3b8; margin-bottom:20px;">
+            <span style="cursor:pointer;" onclick="openContentModal('about')">About</span>
+            <span style="cursor:pointer;" onclick="openContentModal('terms')">Terms</span>
+            <span style="cursor:pointer;" onclick="openContentModal('privacy')">Privacy</span>
+            <span style="cursor:pointer;" onclick="openContentModal('safety')">Safety</span>
+            <a href="contract.html" style="color:#f59e0b; font-weight:700;">Contract Tool</a>
+        </div>
+
+        <div style="font-size:0.8rem; color:#64748b; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px;">
+            © 2026 InzuLink. Kigali, Rwanda.
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="contentModal">
+        <div class="modal-box">
+            <i class="ph ph-x close-modal" onclick="closeModals()"></i>
+            <div class="modal-title" id="mTitle">Title</div>
+            <div class="modal-content" id="mBody">...</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-box">
+            <i class="ph ph-x close-modal" onclick="closeModals()"></i>
+            <div class="modal-title" style="color:#ef4444;"><i class="ph ph-warning-circle"></i> Report an Issue</div>
+            <p>Did you find a fake listing or experience a bug? Let us know.</p>
+            <form onsubmit="submitReport(event)">
+                <div class="form-group">
+                    <label class="form-label">Issue Type</label>
+                    <select class="form-input">
+                        <option>Fake Listing / Scam</option>
+                        <option>Technical Bug</option>
+                        <option>Harassment</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Details</label>
+                    <textarea class="form-input" rows="4" placeholder="Please describe what happened..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Your Email (Optional)</label>
+                    <input type="email" class="form-input" placeholder="For follow up">
+                </div>
+                <button type="submit" class="btn-signup" style="width:100%; border:none; padding:12px; cursor:pointer;">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- AUTH & DASHBOARD LINK CHECK ---
+        const user = JSON.parse(localStorage.getItem('user'));
+        
+        if (user) {
+            let dashLink = 'feed.html'; 
+            let label = "My Wishlist";
+
+            if (user.role === 'Admin') { dashLink = 'dashboard.html'; label = 'Admin Panel'; } 
+            else if (user.role === 'Landlord') { dashLink = 'landlord.html'; label = 'My Dashboard'; }
+
+            // Update Auth Area in Navbar
+            document.getElementById('navAuthArea').innerHTML = `
+                <span style="font-weight:600; color:#0f172a; margin-right:10px;">Hi, ${user.name.split(' ')[0]}</span>
+                <a href="${dashLink}" class="btn-auth btn-signup" style="font-size:0.8rem; padding:8px 20px;">${label}</a>
+                <button onclick="logout()" style="background:none; border:none; color:#ef4444; font-weight:700; cursor:pointer; margin-left:10px;">Logout</button>
+            `;
+
+            // Update Hero Button Logic
+            const heroBtns = document.getElementById('heroBtns');
+            if(user.role === 'Landlord') heroBtns.innerHTML = `<a href="landlord.html" class="hero-btn">Go to Dashboard</a>`;
+            else if (user.role === 'Admin') heroBtns.innerHTML = `<a href="dashboard.html" class="hero-btn">Open Admin Panel</a>`;
+        }
+
+        function logout() { localStorage.removeItem('user'); window.location.reload(); }
+
+        // --- FETCH LIVE STATS ---
+        async function fetchStats() {
+            try {
+                const res = await fetch('https://inzulink-v1.onrender.com/api/analytics/stats');
+                const data = await res.json();
+                document.getElementById('livePropCount').innerText = data.properties + "+";
+                document.getElementById('liveUserCount').innerText = data.users + "+";
+            } catch(e) { console.log("Stats offline"); }
+        }
+        fetchStats();
+
+        // --- MODAL LOGIC (Content Data - Updated with Legal Terms) ---
+        const contentData = {
+            'privacy': {
+                title: "Privacy Policy",
+                body: `
+                    <h3>1. Information We Collect</h3>
+                    <p>We collect information to verify identities and facilitate connections:</p>
+                    <ul>
+                        <li><strong>Personal Data:</strong> Name, Email, Phone Number, National ID (NIDA).</li>
+                        <li><strong>Property Data:</strong> Location, Photos, Prices, and Descriptions.</li>
+                        <li><strong>Usage Data:</strong> Search history and interaction logs.</li>
+                    </ul>
+
+                    <h3>2. How We Use Your Data</h3>
+                    <p>We use your data to:</p>
+                    <ul>
+                        <li>Verify that Landlords are real people (Anti-Fraud).</li>
+                        <li>Connect Tenants to Landlords via WhatsApp/Phone.</li>
+                        <li>Generate legal contracts (Lease Agreements).</li>
+                        <li>Improve platform security and functionality.</li>
+                    </ul>
+
+                    <h3>3. Data Sharing</h3>
+                    <p><strong>We do not sell your personal data.</strong> Your contact details are only shared with other users when you explicitly initiate contact (e.g., by clicking "Chat on WhatsApp"). We may share data with law enforcement if required by Rwandan law.</p>
+
+                    <h3>4. Data Security</h3>
+                    <p>We use industry-standard encryption (Bcrypt) to protect your passwords. However, no method of transmission over the internet is 100% secure.</p>
+
+                    <h3>5. Your Rights</h3>
+                    <p>You have the right to access, correct, or delete your personal data. To request account deletion, please contact support@inzulink.rw.</p>
+                `
+            },
+            'guidelines': {
+                title: "Landlord Guidelines",
+                body: "To keep our platform high-quality:<br>1. <strong>Real Photos Only:</strong> Do not use watermarked or fake images.<br>2. <strong>Accurate Pricing:</strong> Do not bait tenants with low prices.<br>3. <strong>Responsiveness:</strong> Answer calls and WhatsApp messages promptly."
+            },
+            'help': {
+                title: "Help Center",
+                body: "<strong>How do I post?</strong> Create an account, verify your phone, and click 'Post Property'.<br><br><strong>Is it free?</strong> Posting up to 4 houses is free. Unlimited posting requires a Pro account.<br><br><strong>I forgot my password.</strong> Please contact support via WhatsApp."
+            },
+            'terms': {
+                title: "Terms of Service",
+                body: `
+                    <h3>1. Introduction</h3>
+                    <p>Welcome to InzuLink. By accessing our platform, you agree to these Terms. If you do not agree, please do not use our services.</p>
+
+                    <h3>2. Our Role (The "Connector" Clause)</h3>
+                    <p>InzuLink is a technology platform that connects Property Owners (Landlords) with Seekers (Tenants). <strong>We are not a real estate agency.</strong> We do not own, manage, or inspect the properties listed. We are not responsible for any disputes, damages, or losses arising from interactions between users.</p>
+
+                    <h3>3. Account Security</h3>
+                    <p>You are responsible for maintaining the confidentiality of your account password. You agree to provide accurate information (including valid NIDA/Phone numbers) during registration. Fake accounts will be banned immediately.</p>
+
+                    <h3>4. Fees & Payments</h3>
+                    <p><strong>Pro Subscriptions (10,000 RWF)</strong> and <strong>Property Boosts (5,000 RWF)</strong> are non-refundable. These fees cover the cost of hosting and advertising your listing on our platform. They do not guarantee a sale or rental.</p>
+
+                    <h3>5. Prohibited Activities</h3>
+                    <p>You agree NOT to:</p>
+                    <ul>
+                        <li>Post fake or misleading listings.</li>
+                        <li>Use the platform for fraud or money laundering.</li>
+                        <li>Harass or abuse other users.</li>
+                        <li>Post content that violates Rwandan laws or public decency.</li>
+                    </ul>
+
+                    <h3>6. Limitation of Liability</h3>
+                    <p>To the fullest extent permitted by Rwandan law, InzuLink shall not be liable for any indirect, incidental, or consequential damages arising from your use of the service. <strong>You visit properties at your own risk.</strong></p>
+
+                    <h3>7. Governing Law</h3>
+                    <p>These terms are governed by the laws of the Republic of Rwanda. Any disputes shall be resolved in the competent courts of Kigali.</p>
+                `
+            },
+            'safety': {
+                title: "Safety Tips",
+                body: "<span style='color:#ef4444; font-weight:bold;'>NEVER pay money before seeing the house.</span><br><br>1. Visit the property in person.<br>2. Verify the landlord's ownership documents.<br>3. Sign a formal contract."
+            },
+            'about': {
+                title: "About Us",
+                body: "InzuLink was built to solve the housing chaos in Rwanda especially in Kigali and other secondary cities. We believe finding a home should be simple, transparent, and digital."
+            }
+        };
+
+        function openContentModal(key) {
+            const data = contentData[key];
+            if(data) {
+                document.getElementById('mTitle').innerText = data.title;
+                document.getElementById('mBody').innerHTML = data.body;
+                document.getElementById('contentModal').style.display = 'flex';
+            }
+        }
+
+        function openReportModal() { document.getElementById('reportModal').style.display = 'flex'; }
+
+        function closeModals() {
+            document.getElementById('contentModal').style.display = 'none';
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        function submitReport(e) {
+            e.preventDefault();
+            alert("Thank you. Your report has been received and our safety team will investigate immediately.");
+            closeModals();
+        }
+
+        window.onclick = function(e) {
+            if(e.target.classList.contains('modal-overlay')) closeModals();
+        }
+    </script>
+
+</body>
+</html>
